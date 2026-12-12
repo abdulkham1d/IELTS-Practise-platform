@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en" data-type="software" data-radius="soft" data-buttons="solid" data-motion="on">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Reading Room: IELTS Reading practice lab for exam candidates</title>
+  <meta name="description" content="Practice IELTS Academic and General Training passages in a split-pane exam room with HTML test import, word context lookup, 30-second scan drills, and local IndexedDB storage.">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <link rel="canonical" href="https://reading-room.vercel.app/">
+  <meta property="og:title" content="Reading Room: IELTS Reading practice lab for exam candidates">
+  <meta property="og:description" content="Split-pane IELTS Reading practice with 40-question timers, HTML test import, word context lookup, and SM-2 vocabulary cards.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://reading-room.vercel.app/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Reading Room: IELTS Reading practice lab for exam candidates">
+  <meta name="twitter:description" content="Split-pane IELTS Reading practice with 40-question timers, HTML test import, word context lookup, and SM-2 vocabulary cards.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta name="theme-color" content="#F7F4EE">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/landing.css">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('rr-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', '#181715');
+        }
+      } catch (e) {}
+      try {
+        if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.classList.add('m-enter');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body id="top">
+  <!-- Deal: software | hero split | nav-mega | footer-columns | close-type | rhythm surface-pairs | buttons solid | mark svg -->
+  <header class="nav" role="banner">
+    <div class="wrap nav__bar">
+      <a class="skip-link" href="#main-content">Skip to content</a>
+      <a class="nav__logo" href="/">
+        <img src="/favicon.svg" width="24" height="24" alt="" aria-hidden="true">
+        <span>Reading Room</span>
+      </a>
+      <nav class="nav__links" id="nav-drawer" aria-label="Primary">
+        <div class="nav__item"><a class="nav__link" href="#workspace">Workspace</a></div>
+        <div class="nav__item"><a class="nav__link" href="#features">Features</a></div>
+        <div class="nav__item"><a class="nav__link" href="#modes">Modes</a></div>
+        <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+      </nav>
+      <div class="nav__actions">
+        <button type="button" class="nav__theme" id="theme-toggle" aria-pressed="false" aria-label="Switch to dark theme">Dark mode</button>
+        <a class="nav__link" href="/auth?mode=signin">Sign in</a>
+        <a class="btn btn--primary" href="/dashboard">Open Dashboard</a>
+      </div>
+      <button type="button" class="nav__toggle" aria-expanded="false" aria-controls="nav-drawer" aria-label="Open navigation menu">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 6h14M3 10h14M3 14h14"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+      <div class="wrap">
+        <div class="hero-text grid hero__grid">
+          <div class="hero__text hero-copy span-5">
+            <h1 id="hero-h">IELTS Reading lab for exam candidates</h1>
+            <p class="hero__lead">Practice Academic and General Training passages with 40-question CDI timers, Band 1.0 to 9.0 scoring, HTML test import, and local IndexedDB storage in Guest mode.</p>
+            <div class="btn-row">
+              <a class="btn btn--primary" href="/dashboard">Open Dashboard</a>
+              <a class="btn btn--secondary" href="/auth?mode=register">Create account</a>
+            </div>
+            <dl class="hero-facts">
+              <div>
+                <dt>CDI timers</dt>
+                <dd>60 min &middot; 40 items</dd>
+              </div>
+              <div>
+                <dt>Local stores</dt>
+                <dd>7 IndexedDB tables</dd>
+              </div>
+              <div>
+                <dt>Entry access</dt>
+                <dd>Guest mode ready</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="hero__art frame frame--split span-6 start-7">
+            <div class="ui ui-hero-mock" data-ui="hero-preview">
+              <div class="ui-bar">
+                <span class="ui-bar__title">Vertical Forests &amp; Urban Cooling</span>
+                <span class="ui-chip">Passage 1</span>
+                <span class="ui-timer mono">60:00</span>
+              </div>
+              <div class="ui-split">
+                <div class="ui-passage">
+                  <p class="ui-passage__label">Paragraph B</p>
+                  <p class="ui-passage__body">Milan&rsquo;s Bosco Verticale, completed in 2014, became the most widely cited prototype. Its <button type="button" class="ui-word is-active" data-hero-word="cantilevered" aria-pressed="true">cantilevered</button> concrete balconies support nearly 800 trees alongside thousands of shrubs. Thermal monitoring revealed an unexpected <button type="button" class="ui-word" data-hero-word="acoustic" aria-pressed="false">acoustic</button> buffer.</p>
+                </div>
+                <div class="ui-question-col">
+                  <div class="ui-q">
+                    <span class="ui-q__num">Question 1 &middot; TFNG</span>
+                    <p class="ui-q__text">High land costs in city centres make it difficult to build traditional horizontal parks.</p>
+                    <div class="ui-pills">
+                      <span class="ui-pill is-selected">TRUE</span>
+                      <span class="ui-pill">FALSE</span>
+                      <span class="ui-pill">NOT GIVEN</span>
+                    </div>
+                  </div>
+                  <div class="ui-popover" id="hero-popover" aria-live="polite">
+                    <div class="ui-popover__head">
+                      <strong id="hero-pop-word">cantilevered</strong>
+                      <span class="mono ui-popover__ipa" id="hero-pop-ipa">/ˌkæntɪˈliːvərd/</span>
+                      <span class="ui-cefr" id="hero-pop-cefr">C1</span>
+                    </div>
+                    <p class="ui-popover__def" id="hero-pop-def">Projecting horizontally from a wall or column with support only at one end.</p>
+                    <p class="ui-popover__syn" id="hero-pop-syn">IELTS synonyms: overhanging, projecting</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section ground-surface" id="workspace" style="--h: 1" aria-labelledby="workspace-h">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="workspace-h">Split-pane reading room. <span class="muted">Passages, questions, and word lookups side by side.</span></h2>
+          <p class="measure">Open the Academic sample or imported CDI tests with four highlight colours, margin notes, and instant dictionary definitions.</p>
+          <a class="link" href="/dashboard/reading/">Open Reading Lab</a>
+        </div>
+        <div class="app ui fill" role="img" data-visual="app-frame" data-ui="app-frame" aria-label="Reading Room two-pane exam workspace">
+          <div class="app__pane app__pane--list">
+            <div class="ui-win-head">
+              <span>Reading Library</span>
+              <span class="mono">5 tests</span>
+            </div>
+            <ul class="ui-win-list">
+              <li class="is-active">
+                <div>
+                  <strong>Vertical Forests &amp; Urban Cooling</strong>
+                  <span>Academic &middot; 10 questions</span>
+                </div>
+                <span class="ui-chip">Open</span>
+              </li>
+              <li>
+                <div>
+                  <strong>Tidal Turbines in Coastal Straits</strong>
+                  <span>Academic &middot; 13 questions</span>
+                </div>
+                <span class="ui-chip">Band 7.5</span>
+              </li>
+              <li>
+                <div>
+                  <strong>Workplace Noise &amp; Acoustic Glass</strong>
+                  <span>General &middot; 14 questions</span>
+                </div>
+                <span class="ui-chip">Band 8.0</span>
+              </li>
+              <li>
+                <div>
+                  <strong>Early Cartography of the Baltic</strong>
+                  <span>Academic &middot; 13 questions</span>
+                </div>
+                <span class="ui-chip">Queued</span>
+              </li>
+              <li>
+                <div>
+                  <strong>Timber Bridges &amp; Load Testing</strong>
+                  <span>Academic &middot; 13 questions</span>
+                </div>
+                <span class="ui-chip">Band 7.0</span>
+              </li>
+            </ul>
+          </div>
+          <div class="app__pane app__pane--open">
+            <div class="ui-win-head">
+              <span>Passage C &middot; Vertical Forests: Reclaiming the Urban Canopy</span>
+              <span class="mono">P1 &middot; 1–10</span>
+            </div>
+            <div class="ui-open-grid">
+              <div class="ui-passage-doc">
+                <p><span class="ui-para-tag">C</span> Thermal monitoring over three summers revealed measurable gains. Shaded exterior walls stayed up to 3 degrees Celsius cooler, offering residents an unexpected <mark class="ui-mark">acoustic</mark> buffer.</p>
+                <p><span class="ui-para-tag">D</span> Sceptics note that specialised irrigation networks and arborists add between 5 and 10 percent to construction budgets.</p>
+              </div>
+              <div class="ui-summary-card">
+                <div class="ui-q">
+                  <span class="ui-q__num">Questions 8–10 &middot; ONE WORD ONLY</span>
+                  <p class="ui-q__text">Leaf cover acts as an <span class="ui-blank">acoustic</span> barrier against street traffic, while specialist care raises project <span class="ui-blank">budgets</span> noticeably.</p>
+                </div>
+                <div class="ui-dict-bar">
+                  <span class="mono">/api/dict?word=acoustic</span>
+                  <span>Free Dictionary + Datamuse</span>
+                </div>
+              </div>
+            </div>
+            <div class="ui-nav-strip mono">
+              <span class="is-done">1</span>
+              <span class="is-done">2</span>
+              <span class="is-done">3</span>
+              <span class="is-done">4</span>
+              <span>5</span>
+              <span>6</span>
+              <span>7</span>
+              <span class="is-current">8</span>
+              <span>9</span>
+              <span>10</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section g2" id="features" aria-labelledby="features-h">
+      <div class="wrap">
+        <div class="group">
+          <div class="section-head section-head--split">
+            <div>
+              <h2 id="features-h">Reading lab tools. <span class="muted">Every core feature runs locally in your browser.</span></h2>
+            </div>
+            <a class="link" href="/dashboard/reading/">Open Reading Lab</a>
+          </div>
+          <div class="grid">
+            <article class="card card--open card--row span-6 m-nolift">
+              <h3>Imports IELTS CDI HTML tests</h3>
+              <p>Parses Full CDI and @MINDLESS_WRITER HTML files into verified passage groups while stripping external scripts.</p>
+              <div class="panel">
+                <div class="stage stage--fade-b">
+                  <div class="at-corner">
+                    <div class="ui ui-frag" data-ui="parser">
+                      <div class="ui-frag__head">
+                        <span>HTML Import Parser</span>
+                        <span class="mono">js/parser.js</span>
+                      </div>
+                      <ul class="ui-frag__rows">
+                        <li><span>Passages detected</span><strong class="mono">3 parts</strong></li>
+                        <li><span>Question items</span><strong class="mono">40 verified</strong></li>
+                        <li><span>Scripts &amp; iframes</span><strong class="mono">stripped</strong></li>
+                        <li><span>Answer key check</span><strong class="mono">complete</strong></li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+            <article class="card card--open card--row span-6 m-nolift">
+              <h3>Reading dictionary &amp; AI word popover</h3>
+              <p>Double-click any word for Free Dictionary definitions, IPA speech, and seven optional AI providers.</p>
+              <div class="panel">
+                <div class="stage stage--fade-b">
+                  <div class="at-rise fit" style="--fit-max: 380px; --ay: 28px;">
+                    <div class="ui ui-frag" data-ui="popover">
+                      <div class="ui-frag__head">
+                        <span>Word Popover &amp; AI</span>
+                        <span class="mono">/api/dict</span>
+                      </div>
+                      <div class="ui-swatches">
+                        <span class="ui-swatch ui-swatch--y">Yellow</span>
+                        <span class="ui-swatch ui-swatch--g">Green</span>
+                        <span class="ui-swatch ui-swatch--b">Blue</span>
+                        <span class="ui-swatch ui-swatch--p">Pink</span>
+                      </div>
+                      <p class="ui-frag__note">Fallback chain: DeepSeek &rarr; Gemini &rarr; OpenRouter &rarr; Groq &rarr; OpenAI &rarr; Ollama &rarr; Dictionary Mode.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+        <div class="group">
+          <div class="grid">
+            <article class="card card--open card--row span-6 m-nolift">
+              <h3>Schedules SM-2 IELTS vocabulary</h3>
+              <p>Logs missed answers to your Mistake Journal and runs spaced repetition across three recall modes.</p>
+              <div class="panel">
+                <div class="stage stage--fade-b">
+                  <div class="at-right to-edge" style="--ax: 28px; --ay: 28px;">
+                    <div class="ui ui-frag" data-ui="vocab">
+                      <div class="ui-frag__head">
+                        <span>SM-2 Vocabulary</span>
+                        <span class="mono">3 study modes</span>
+                      </div>
+                      <ul class="ui-frag__rows">
+                        <li><span>Flashcards</span><strong class="mono">Again 1d</strong></li>
+                        <li><span>Context Gap-Fill</span><strong class="mono">Hard 3d</strong></li>
+                        <li><span>Type the Word</span><strong class="mono">Good 6d</strong></li>
+                        <li><span>Export deck</span><strong class="mono">Anki TSV / CSV</strong></li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+            <article class="card card--open card--row span-6 m-nolift">
+              <h3>Converts 40-item exam band scores</h3>
+              <p>Scales 0 to 40 raw marks onto Academic and General Training Band 1.0 to 9.0 tables.</p>
+              <div class="panel">
+                <div class="stage stage--fade-b">
+                  <div class="at-rise fit to-edge" style="--fit-max: 380px; --ay: 28px;">
+                    <div class="ui ui-frag" data-ui="band">
+                      <div class="ui-frag__head">
+                        <span>Band Conversion</span>
+                        <span class="mono">js/band.js</span>
+                      </div>
+                      <ul class="ui-frag__rows">
+                        <li><span>39 / 40 Academic</span><strong class="mono">Band 9.0</strong></li>
+                        <li><span>35 / 40 Academic</span><strong class="mono">Band 8.0</strong></li>
+                        <li><span>30 / 40 Academic</span><strong class="mono">Band 7.0</strong></li>
+                        <li><span>34 / 40 General</span><strong class="mono">Band 7.0</strong></li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section ground-surface" id="modes" style="--h: 1" aria-labelledby="modes-h">
+      <div class="wrap">
+        <div class="grid grid--top modes-grid">
+          <div class="span-5 split-col">
+            <div class="section-head">
+              <h2 id="modes-h">Four exam practice modes. <span class="muted">Timed exams and drills.</span></h2>
+            </div>
+            <div class="tabs m-has-ind" role="tablist" aria-label="Practice modes">
+              <span class="m-tab-ind" aria-hidden="true"></span>
+              <button type="button" class="tab" role="tab" id="tab-strict" aria-selected="true" aria-controls="mode-panel-1 mode-screen-1">Strict Exam</button>
+              <button type="button" class="tab" role="tab" id="tab-scan" aria-selected="false" aria-controls="mode-panel-2 mode-screen-2" tabindex="-1">30-Second Scan</button>
+              <button type="button" class="tab" role="tab" id="tab-tfng" aria-selected="false" aria-controls="mode-panel-3 mode-screen-3" tabindex="-1">TFNG Trainer</button>
+              <button type="button" class="tab" role="tab" id="tab-sync" aria-selected="false" aria-controls="mode-panel-4 mode-screen-4" tabindex="-1">Cloud Sync</button>
+            </div>
+            <div class="modes-panels">
+              <div role="tabpanel" id="mode-panel-1" aria-labelledby="tab-strict">
+                <p class="measure">Run full 60-minute three-part exams or 20-minute single passages in fullscreen mode. Word lookups and AI hints stay locked until submission, with five-second autosave and a three-warning focus guard.</p>
+                <a class="link" href="/dashboard/reading/">Open Reading Lab</a>
+              </div>
+              <div role="tabpanel" id="mode-panel-2" aria-labelledby="tab-scan" hidden>
+                <p class="measure">Train rapid skimming with a 30-second countdown across labelled paragraphs A through E. Locate three target clues before the timer ends and compare your hit rate by passage.</p>
+                <a class="link" href="/dashboard/reading/">Open Reading Lab</a>
+              </div>
+              <div role="tabpanel" id="mode-panel-3" aria-labelledby="tab-tfng" hidden>
+                <p class="measure">Isolate True, False, Not Given and Yes, No, Not Given statements drawn from your imported library. Review the exact supporting sentence and distractor trap after every answer.</p>
+                <a class="link" href="/dashboard/reading/">Open Reading Lab</a>
+              </div>
+              <div role="tabpanel" id="mode-panel-4" aria-labelledby="tab-sync" hidden>
+                <p class="measure">Study immediately in Guest mode with all seven IndexedDB stores kept on your device. Sign in with email or Google and GitHub OAuth to sync attempts, marks, mistakes, and vocabulary via Supabase.</p>
+                <a class="link" href="/dashboard/reading/">Open Reading Lab</a>
+              </div>
+            </div>
+          </div>
+          <div class="frame frame--split span-6 start-7">
+            <div class="stage">
+              <div class="ui ui-mode-screen" id="mode-screen-1" role="region" aria-label="Strict Exam preview" data-ui="mode-strict">
+                <div class="ui-frag__head">
+                  <span>Strict Exam Room</span>
+                  <span class="mono">60:00 &middot; Fullscreen</span>
+                </div>
+                <ul class="ui-frag__rows">
+                  <li><span>Fullscreen gate</span><strong class="mono">Active</strong></li>
+                  <li><span>Meanings &amp; AI hints</span><strong class="mono">Locked</strong></li>
+                  <li><span>Tab-leave guard</span><strong class="mono">0 / 3 warnings</strong></li>
+                  <li><span>IndexedDB autosave</span><strong class="mono">Every 5s</strong></li>
+                </ul>
+              </div>
+              <div class="ui ui-mode-screen" id="mode-screen-2" role="region" aria-label="30-Second Scan preview" data-ui="mode-scan" hidden>
+                <div class="ui-frag__head">
+                  <span>Skimming &amp; Scanning Drill</span>
+                  <span class="mono">00:24 left</span>
+                </div>
+                <ul class="ui-frag__rows">
+                  <li><span>Clue 1: Cooling delta (3&deg;C)</span><strong class="mono">Paragraph C</strong></li>
+                  <li><span>Clue 2: Steel cable tethers</span><strong class="mono">Paragraph B</strong></li>
+                  <li><span>Clue 3: Timber frame carbon</span><strong class="mono">Paragraph E</strong></li>
+                  <li><span>Session score</span><strong class="mono">3 / 3 matched</strong></li>
+                </ul>
+              </div>
+              <div class="ui ui-mode-screen" id="mode-screen-3" role="region" aria-label="TFNG Trainer preview" data-ui="mode-tfng" hidden>
+                <div class="ui-frag__head">
+                  <span>TFNG / YNNG Trainer</span>
+                  <span class="mono">Question 2</span>
+                </div>
+                <p class="ui-frag__quote">Trees placed on upper storeys face weaker wind speeds than those planted on the ground.</p>
+                <ul class="ui-frag__rows">
+                  <li><span>Your answer</span><strong class="mono">FALSE</strong></li>
+                  <li><span>Evidence (Para B)</span><strong class="mono">Gusts far stronger</strong></li>
+                </ul>
+              </div>
+              <div class="ui ui-mode-screen" id="mode-screen-4" role="region" aria-label="Local and Cloud Sync preview" data-ui="mode-sync" hidden>
+                <div class="ui-frag__head">
+                  <span>Storage &amp; Cloud Sync</span>
+                  <span class="mono">reading-room v1</span>
+                </div>
+                <ul class="ui-frag__rows">
+                  <li><span>Local IndexedDB stores</span><strong class="mono">7 active</strong></li>
+                  <li><span>Cloud RLS tables</span><strong class="mono">profiles, tests, user_items</strong></li>
+                  <li><span>Personal AI keys</span><strong class="mono">Local only</strong></li>
+                  <li><span>JSON backup export</span><strong class="mono">Keys stripped</strong></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq" style="--h: 1" aria-labelledby="faq-h">
+      <div class="wrap">
+        <div class="grid grid--top faq-grid">
+          <div class="span-5 split-col">
+            <div class="section-head">
+              <h2 id="faq-h">Questions about the reading lab</h2>
+              <p class="measure">Tests, highlights, and vocabulary stay in IndexedDB by default; Supabase sync runs only when signed in.</p>
+              <a class="link" href="/privacy">Read privacy policy</a>
+            </div>
+            <div class="ui ui-storage" data-ui="storage-status">
+              <div class="ui-frag__head">
+                <span>Local Database</span>
+                <span class="mono">reading-room v1</span>
+              </div>
+              <ul class="ui-frag__rows">
+                <li><span>Study stores</span><strong class="mono">7 IndexedDB tables</strong></li>
+                <li><span>Personal AI keys</span><strong class="mono">Never synced</strong></li>
+                <li><span>Ad-tech trackers</span><strong class="mono">0 scripts</strong></li>
+              </ul>
+            </div>
+          </div>
+          <div class="span-6 start-7">
+            <div class="faq">
+              <div class="faq__item">
+                <h3>Do I need an account for IELTS practice?</h3>
+                <p>No. Guest mode stores passages, attempts, and vocabulary locally in IndexedDB.</p>
+              </div>
+              <div class="faq__item">
+                <h3>How do IELTS reading HTML imports work?</h3>
+                <p>Reading Room strips scripts from CDI HTML tests and runs /api/dict word lookups.</p>
+              </div>
+              <div class="faq__item">
+                <h3>What rules does IELTS Strict Exam mode enforce?</h3>
+                <p>Strict Exam locks fullscreen for 60 or 20 minutes and hides hints.</p>
+              </div>
+              <div class="faq__item">
+                <h3>Can I sync reading progress across devices?</h3>
+                <p>Yes. Sign in via Supabase to sync attempts, marks, and vocabulary.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer closing ground-surface" aria-labelledby="closing-h">
+    <div class="wrap">
+      <div class="closing__cta close--type">
+        <div class="section-head">
+          <h2 id="closing-h">Open your next IELTS Reading session</h2>
+          <p class="t-lead muted measure">Start immediately in Guest mode or sign in to sync progress across devices.</p>
+        </div>
+        <a class="btn btn--primary btn--xl btn--wide" href="/dashboard">
+          <span>Open Dashboard</span>
+          <svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true">
+            <path class="m-arrow__stem" d="M1 6h8"/>
+            <path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/>
+          </svg>
+        </a>
+      </div>
+      <div class="closing__links">
+        <div class="grid">
+          <div class="span-4 footer__brand-col">
+            <a class="footer__mark" href="/">
+              <img src="/favicon.svg" width="24" height="24" alt="" aria-hidden="true">
+              <span>Reading Room</span>
+            </a>
+            <p class="footer__lede">IELTS Reading lab for exam candidates.</p>
+          </div>
+          <div class="footer__col span-2">
+            <h3>Workspace</h3>
+            <ul>
+              <li><a href="/dashboard">Dashboard</a></li>
+              <li><a href="/dashboard/reading/">Reading Lab</a></li>
+            </ul>
+          </div>
+          <div class="footer__col span-2">
+            <h3>Sections</h3>
+            <ul>
+              <li><a href="#workspace">Workspace</a></li>
+              <li><a href="#features">Features</a></li>
+              <li><a href="#modes">Modes</a></li>
+              <li><a href="#faq">Questions</a></li>
+            </ul>
+          </div>
+          <div class="footer__col span-2">
+            <h3>Account</h3>
+            <ul>
+              <li><a href="/auth?mode=signin">Sign in</a></li>
+              <li><a href="/auth?mode=register">Create account</a></li>
+            </ul>
+          </div>
+          <div class="footer__col span-2">
+            <h3>Legal</h3>
+            <ul>
+              <li><a href="/privacy">Privacy Policy</a></li>
+              <li><a href="/terms">Terms of Service</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer__legal">
+          <span>Reading Room &middot; 2026 &middot; Independent IELTS practice tool, not affiliated with IELTS, British Council, IDP, or Cambridge.</span>
+          <div class="footer__legal-links">
+            <a href="/privacy">Privacy Policy</a>
+            <a href="/terms">Terms of Service</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/landing.js"></script>
+</body>
+</html>

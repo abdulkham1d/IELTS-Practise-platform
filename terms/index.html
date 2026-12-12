@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Terms of Service — Reading Room</title>
+  <meta name="description" content="Terms of Service for Reading Room — IELTS Reading Lab covering educational use, user-imported HTML tests, AI study aids, and account responsibilities.">
+  <link rel="canonical" href="https://reading-room.vercel.app/terms">
+  <meta property="og:title" content="Terms of Service — Reading Room">
+  <meta property="og:description" content="Terms of Service for Reading Room — IELTS Reading Lab covering educational use, user-imported HTML tests, AI study aids, and account responsibilities.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://reading-room.vercel.app/terms">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Terms of Service — Reading Room">
+  <meta name="twitter:description" content="Terms of Service for Reading Room — IELTS Reading Lab covering educational use, user-imported HTML tests, AI study aids, and account responsibilities.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta name="theme-color" content="#F7F4EE">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/pages.css">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('rr-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', '#181715');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="page-header">
+    <div class="page-header__wrap">
+      <a class="skip-link" href="#main-content">Skip to content</a>
+      <a class="brand" href="/">
+        <img src="/favicon.svg" width="28" height="28" alt="" aria-hidden="true">
+        <span>Reading Room</span>
+      </a>
+      <div class="page-header__right">
+        <nav class="page-nav" aria-label="Primary">
+          <a class="page-nav__link" href="/">Home</a>
+          <a class="page-nav__link" href="/dashboard">Dashboard</a>
+          <a class="page-nav__link" href="/privacy">Privacy</a>
+          <a class="page-nav__link" href="/terms" aria-current="page">Terms</a>
+        </nav>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Switch to dark theme">Dark mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-main">
+    <div class="page-shell">
+      <p class="page-eyebrow">Terms &amp; Conditions</p>
+      <h1 class="page-h1">Terms of Service</h1>
+      <p class="page-lead">These terms govern your use of Reading Room — IELTS Reading Lab, including local practice tools, user-imported materials, optional cloud accounts, and AI study aids.</p>
+      <p class="page-meta">Effective date: December 12, 2026 &middot; Reading Room — IELTS Reading Lab</p>
+
+      <nav class="toc-card" aria-label="On this page">
+        <p class="toc-card__title">Sections</p>
+        <ul class="toc-list">
+          <li><a href="#educational-use">1. Educational Purpose</a></li>
+          <li><a href="#imported-content">2. User-Imported Materials</a></li>
+          <li><a href="#ai-disclaimers">3. AI &amp; Dictionary Outputs</a></li>
+          <li><a href="#accounts-availability">4. Accounts &amp; Availability</a></li>
+          <li><a href="#changes">5. Acceptable Use &amp; Updates</a></li>
+        </ul>
+      </nav>
+
+      <article class="prose">
+        <h2 id="educational-use">1. Educational Purpose &amp; Non-Affiliation</h2>
+        <p>Reading Room is an independent IELTS Reading practice workspace offering timed exam simulation, passage annotation, vocabulary spaced repetition, targeted drills, and progress analytics. Reading Room is <strong>not affiliated with, endorsed by, or officially connected to</strong> IELTS, the British Council, IDP Education, or Cambridge University Press &amp; Assessment.</p>
+        <p>Academic and General Training band scores calculated in Reading Room (including scaled scores from partial passages) are practice estimates for self-study only and do not guarantee official IELTS test results.</p>
+
+        <h2 id="imported-content">2. User-Imported Materials &amp; Public Library</h2>
+        <p>Reading Room allows you to import HTML reading tests (<code>Import HTML</code>) for private study in your browser or personal cloud account, and—when signed in—optionally share tests to the community library (<code>is_public</code>).</p>
+        <ul>
+          <li>You retain responsibility for any passages, questions, or media you import or publish.</li>
+          <li>You must ensure you hold the necessary rights or permissions before uploading or sharing copyrighted practice materials to a public library.</li>
+          <li>You must not import or publish unlawful, malicious, or infringing content, or script payloads designed to disrupt other users.</li>
+        </ul>
+
+        <h2 id="ai-disclaimers">3. Optional AI &amp; Dictionary Outputs</h2>
+        <p>Optional AI tools (context meanings, sentence breakdowns, answer explanations, paraphrase maps, CEFR difficulty tags, and AI HTML normalization) and dictionary lookups (<code>/api/dict</code>) are automated study aids. Automated language models and external dictionary services can make errors, omit nuances, or misclassify passage evidence. Always verify answers directly against the source reading passage and official marking guidance.</p>
+
+        <h2 id="accounts-availability">4. Accounts, Local Data &amp; Service Availability</h2>
+        <div class="callout">
+          <p><strong>Local storage responsibility:</strong> In Guest mode, your tests, attempts, highlights, and vocabulary reside solely in your browser's IndexedDB storage. Clearing browser site data or switching devices without cloud sync will permanently erase unsynced local records.</p>
+        </div>
+        <p>When optional Supabase authentication and cloud sync are enabled, you are responsible for maintaining the confidentiality of your account credentials and any personal AI provider API keys you configure locally. Cloud sync, OAuth authentication, and third-party AI/dictionary proxies are provided on an &ldquo;as-is&rdquo; and &ldquo;as-available&rdquo; basis without warranties of uninterrupted uptime or fitness for a particular exam outcome.</p>
+
+        <h2 id="changes">5. Acceptable Use &amp; Updates</h2>
+        <p>You agree not to abuse the <code>/api/ai</code> or <code>/api/dict</code> endpoints through automated scraping, bulk key-testing, denial-of-service traffic, or attempts to bypass server rate limits or Row-Level Security policies.</p>
+        <p>We may update these Terms of Service as Reading Room evolves—including when additional IELTS preparation modules such as Listening, Writing, or Speaking become available. Continued use of the application after updates take effect constitutes acceptance of the revised terms.</p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="page-footer">
+    <div class="page-footer__wrap">
+      <nav class="page-footer__links" aria-label="Footer">
+        <a href="/">Home</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/dashboard/reading/">Reading Lab</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
+      </nav>
+      <span class="page-footer__copy">Reading Room &mdash; IELTS Reading Lab</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      var meta = document.querySelector('meta[name="theme-color"]');
+      function sync() {
+        var isDark = document.documentElement.dataset.theme === 'dark';
+        if (meta) meta.setAttribute('content', isDark ? '#181715' : '#F7F4EE');
+        if (!btn) return;
+        btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+        btn.textContent = isDark ? 'Light mode' : 'Dark mode';
+        btn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+      }
+      sync();
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+          if (next === 'dark') document.documentElement.dataset.theme = 'dark';
+          else delete document.documentElement.dataset.theme;
+          try { localStorage.setItem('rr-theme', next); } catch (e) {}
+          sync();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

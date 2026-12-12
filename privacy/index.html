@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Privacy Policy — Reading Room</title>
+  <meta name="description" content="How Reading Room stores IELTS Reading practice data locally in IndexedDB, handles optional Supabase cloud sync, and routes AI and dictionary requests.">
+  <link rel="canonical" href="https://reading-room.vercel.app/privacy">
+  <meta property="og:title" content="Privacy Policy — Reading Room">
+  <meta property="og:description" content="How Reading Room stores IELTS Reading practice data locally in IndexedDB, handles optional Supabase cloud sync, and routes AI and dictionary requests.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://reading-room.vercel.app/privacy">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Privacy Policy — Reading Room">
+  <meta name="twitter:description" content="How Reading Room stores IELTS Reading practice data locally in IndexedDB, handles optional Supabase cloud sync, and routes AI and dictionary requests.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta name="theme-color" content="#F7F4EE">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/pages.css">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('rr-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', '#181715');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="page-header">
+    <div class="page-header__wrap">
+      <a class="skip-link" href="#main-content">Skip to content</a>
+      <a class="brand" href="/">
+        <img src="/favicon.svg" width="28" height="28" alt="" aria-hidden="true">
+        <span>Reading Room</span>
+      </a>
+      <div class="page-header__right">
+        <nav class="page-nav" aria-label="Primary">
+          <a class="page-nav__link" href="/">Home</a>
+          <a class="page-nav__link" href="/dashboard">Dashboard</a>
+          <a class="page-nav__link" href="/privacy" aria-current="page">Privacy</a>
+          <a class="page-nav__link" href="/terms">Terms</a>
+        </nav>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Switch to dark theme">Dark mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-main">
+    <div class="page-shell">
+      <p class="page-eyebrow">Privacy &amp; Data Architecture</p>
+      <h1 class="page-h1">Privacy Policy</h1>
+      <p class="page-lead">Reading Room is built as a local-first IELTS Reading workspace. Your study progress stays in your browser unless you choose to sign in for cloud sync or trigger an external AI or dictionary lookup.</p>
+      <p class="page-meta">Effective date: December 12, 2026 &middot; Applies to Reading Room web app &amp; serverless proxies</p>
+
+      <section class="summary-grid" aria-label="Privacy highlights">
+        <article class="page-card">
+          <h2>Local-First Storage</h2>
+          <p>Guest mode stores tests, attempts, vocabulary cards, highlights, and settings locally in browser IndexedDB (<code>reading-room</code>).</p>
+        </article>
+        <article class="page-card">
+          <h2>Optional Cloud Sync</h2>
+          <p>Supabase Auth and Row-Level Security tables sync your study data only when cloud config is active and you sign in.</p>
+        </article>
+        <article class="page-card">
+          <h2>No Ad-Tech Trackers</h2>
+          <p>Zero advertising cookies, zero behavioral analytics pixels, and personal AI API keys remain local to your browser.</p>
+        </article>
+      </section>
+
+      <nav class="toc-card" aria-label="On this page">
+        <p class="toc-card__title">Sections</p>
+        <ul class="toc-list">
+          <li><a href="#local-storage">1. Local Browser Storage</a></li>
+          <li><a href="#cloud-accounts">2. Optional Accounts &amp; Sync</a></li>
+          <li><a href="#ai-dictionary">3. Dictionary &amp; AI Features</a></li>
+          <li><a href="#third-party">4. Cookies, Fonts &amp; Tracking</a></li>
+          <li><a href="#your-controls">5. Data Retention &amp; Deletion</a></li>
+        </ul>
+      </nav>
+
+      <article class="prose">
+        <h2 id="local-storage">1. Local Browser Storage (IndexedDB &amp; <code>localStorage</code>)</h2>
+        <p>When you study in Guest mode—or while offline—all reading workspace data is saved directly on your device inside the browser IndexedDB database <code>reading-room</code> (version 1) across seven object stores:</p>
+        <ul>
+          <li><strong><code>tests</code>:</strong> Built-in sample passages, your imported HTML reading tests, and cached community passages.</li>
+          <li><strong><code>attempts</code>:</strong> Completed exam sessions, raw scores, estimated IELTS band scores, timing, and question responses.</li>
+          <li><strong><code>vocab</code>:</strong> Saved vocabulary entries and spaced-repetition (SRS) review schedules.</li>
+          <li><strong><code>marks</code>:</strong> Passage text highlights and study notes keyed by <code>testId</code>.</li>
+          <li><strong><code>mistakes</code>:</strong> Your mistake journal entries and drill records.</li>
+          <li><strong><code>cache</code>:</strong> Locally cached dictionary definitions and AI study outputs to reduce repeat network requests.</li>
+          <li><strong><code>settings</code>:</strong> Your chosen AI provider, model, optional personal API key, reading font preferences, and daily practice goals.</li>
+        </ul>
+        <p>Reading Room also uses two <code>localStorage</code> keys: <code>rr-theme</code> (stores your <code>light</code> or <code>dark</code> theme preference) and <code>rr-auth-session</code> (stores your Supabase Auth token bundle when signed in). When you export a JSON backup from the app, personal <code>apiKey</code> fields in <code>settings</code> are stripped automatically.</p>
+
+        <h2 id="cloud-accounts">2. Optional Accounts &amp; Supabase Cloud Sync</h2>
+        <p>If the deployment is configured with Supabase (<code>GET /api/config</code> returns the public Supabase URL and anon key), you may optionally create an account, sign in with email and password, request password recovery, or sign in with enabled OAuth providers such as Google or GitHub.</p>
+        <ul>
+          <li><strong>Supabase Tables:</strong> Account profiles (<code>public.profiles</code> with user ID, display name, and role), passages (<code>public.tests</code>, private by default unless you explicitly mark a test <code>is_public</code>), and synced study items (<code>public.user_items</code> for <code>attempts</code>, <code>vocab</code>, <code>marks</code>, and <code>mistakes</code>) are protected by Row-Level Security (RLS) policies scoped to your authenticated user ID.</li>
+          <li><strong>What Is Never Synced:</strong> Your local <code>settings</code> store (including any personal AI API keys) and local <code>cache</code> store are never uploaded to <code>public.user_items</code>.</li>
+          <li><strong>Guest Fallback:</strong> When cloud configuration is absent or offline, Reading Room operates completely locally in Guest mode without sending account data anywhere.</li>
+        </ul>
+
+        <h2 id="ai-dictionary">3. Dictionary Lookups &amp; Optional AI Features</h2>
+        <p>External study lookups occur only when you invoke them in the workspace:</p>
+        <ul>
+          <li><strong>Dictionary Proxy (<code>GET /api/dict?word=...</code>):</strong> Sends only the single English word you selected to <code>api.dictionaryapi.dev</code>, with automatic fallback to <code>api.datamuse.com</code>.</li>
+          <li><strong>AI Study Proxy (<code>POST /api/ai</code>):</strong> Runs only on explicit actions such as context definitions, sentence breakdowns, answer explanations, paraphrase maps, CEFR difficulty tagging, or AI-assisted HTML import normalization. Depending on your selected provider, requests are forwarded to DeepSeek, Google Gemini, OpenRouter, Groq, OpenAI, a custom OpenAI-compatible endpoint you configure, or your local offline Ollama server (<code>127.0.0.1:11434</code> when running the local server).</li>
+          <li><strong>API Key Handling:</strong> Personal API keys stored in IndexedDB <code>settings</code> are transmitted per request only to proxy your chosen AI provider and are never logged or persisted by the proxy. Server-sponsored providers use server environment variables so keys are never exposed to the browser.</li>
+          <li><strong>Offline Speech:</strong> Word pronunciation uses your browser's built-in <code>SpeechSynthesis</code> API locally on your device.</li>
+        </ul>
+
+        <h2 id="third-party">4. Cookies, Fonts &amp; Tracking</h2>
+        <p>Reading Room does not set advertising cookies, cross-site trackers, or third-party analytics scripts. Network requests to external hosts are limited to:</p>
+        <ul>
+          <li>Google Fonts (<code>fonts.googleapis.com</code> and <code>fonts.gstatic.com</code>) for loading <em>Host Grotesk</em>, <em>JetBrains Mono</em>, and <em>Newsreader</em>.</li>
+          <li>Your configured Supabase project (when cloud auth/sync is enabled and used).</li>
+          <li>Dictionary and AI provider APIs when you explicitly request a lookup or AI explanation.</li>
+        </ul>
+
+        <h2 id="your-controls">5. Data Retention &amp; Deletion Controls</h2>
+        <div class="callout">
+          <p><strong>You stay in control of your study records:</strong> You can export your local progress at any time, delete individual tests or vocabulary items inside the Reading Lab, sign out to return to Guest mode without erasing local IndexedDB data, or clear site data in your browser settings to remove all local IndexedDB and <code>localStorage</code> records.</p>
+        </div>
+        <p>If you publish a test to the community library (<code>is_public = true</code>), you can delete or unpublish your own records while signed in. For hosted deployments, contact the site administrator responsible for your deployment's Supabase instance for account deletion inquiries.</p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="page-footer">
+    <div class="page-footer__wrap">
+      <nav class="page-footer__links" aria-label="Footer">
+        <a href="/">Home</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/dashboard/reading/">Reading Lab</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
+      </nav>
+      <span class="page-footer__copy">Reading Room &mdash; IELTS Reading Lab</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      var meta = document.querySelector('meta[name="theme-color"]');
+      function sync() {
+        var isDark = document.documentElement.dataset.theme === 'dark';
+        if (meta) meta.setAttribute('content', isDark ? '#181715' : '#F7F4EE');
+        if (!btn) return;
+        btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+        btn.textContent = isDark ? 'Light mode' : 'Dark mode';
+        btn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+      }
+      sync();
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+          if (next === 'dark') document.documentElement.dataset.theme = 'dark';
+          else delete document.documentElement.dataset.theme;
+          try { localStorage.setItem('rr-theme', next); } catch (e) {}
+          sync();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

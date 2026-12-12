@@ -1,0 +1,145 @@
+/* Reading Room — Quiet Luxury Design System Tokens
+ * Primary theme (:root) is Warm Ivory (#F7F4EE) with Soft Black (#20201E),
+ * Charcoal (#30312F), and Muted Gold (#B08D57).
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg: #F7F4EE;
+  --surface: #FFFFFF;
+  --surface-alt: #EFEAE0;
+  --surface-muted: #E6DFD3;
+
+  /* Ink */
+  --ink: #20201E;
+  --ink-2: #4A4944;
+  --muted: #6E6A61;
+
+  /* Primary & Accent */
+  --primary: #30312F;
+  --primary-ink: #F7F4EE;
+  --primary-hover: #20201E;
+
+  --accent: #B08D57;
+  --accent-hover: #9A7844;
+  --accent-soft: rgba(176, 141, 87, 0.14);
+  --accent-ink: #20201E;
+  --accent-text: #7D5E30;
+  --focus-ring: #9A7844;
+
+  /* Borders */
+  --border: rgba(32, 32, 30, 0.12);
+  --border-strong: rgba(32, 32, 30, 0.24);
+  --control-border: #7A756B;
+
+  /* Semantic */
+  --ok: #2E6F4E;
+  --ok-soft: rgba(46, 111, 78, 0.10);
+  --warn: #9A671F;
+  --warn-text: #8A5A17;
+  --warn-soft: rgba(154, 103, 31, 0.12);
+  --bad: #9E342B;
+  --bad-soft: rgba(158, 52, 43, 0.10);
+  --selection-bg: rgba(176, 141, 87, 0.24);
+
+  /* Compatibility aliases (app.css / auth.css / dashboard.css) */
+  --surface-2: var(--surface-alt);
+  --surface-3: var(--surface-muted);
+  --line: var(--border);
+  --line-2: var(--border-strong);
+  --err: var(--bad);
+  --err-soft: var(--bad-soft);
+
+  /* Typography */
+  --font-ui: "Host Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --font-read: "Newsreader", Georgia, "Times New Roman", serif;
+
+  /* Radii */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --r-pill: 999px;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(32, 32, 30, 0.05);
+  --shadow-sm: 0 2px 8px rgba(32, 32, 30, 0.06);
+  --shadow-md: 0 10px 28px rgba(32, 32, 30, 0.10);
+  --shadow-lg: 0 24px 60px rgba(32, 32, 30, 0.16);
+
+  /* Spacing Scale */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --s-10: 128px;
+
+  /* Layout & Controls */
+  --nav-h: 64px;
+  --container: 1200px;
+  --container-wide: 1280px;
+  --container-narrow: 760px;
+  --gut: 32px;
+  --btn-h: 44px;
+  --btn-h-sm: 36px;
+
+  /* Motion */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --dur: 160ms;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --gut: 16px;
+  }
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #181715;
+  --surface: #21201D;
+  --surface-alt: #2A2824;
+  --surface-muted: #34312C;
+
+  --ink: #F7F4EE;
+  --ink-2: #D6D1C7;
+  --muted: #A39D92;
+
+  --primary: #EFEAE0;
+  --primary-ink: #181715;
+  --primary-hover: #FFFFFF;
+
+  --accent: #C6A46E;
+  --accent-hover: #D4B481;
+  --accent-ink: #181715;
+  --accent-text: #C6A46E;
+  --accent-soft: rgba(198, 164, 110, 0.16);
+  --focus-ring: #C6A46E;
+
+  --border: rgba(247, 244, 238, 0.12);
+  --border-strong: rgba(247, 244, 238, 0.24);
+  --control-border: #7E786E;
+
+  --ok: #5BC489;
+  --ok-soft: rgba(91, 196, 137, 0.14);
+  --warn: #E8B25E;
+  --warn-text: #E8B25E;
+  --warn-soft: rgba(232, 178, 94, 0.14);
+  --bad: #E87A70;
+  --bad-soft: rgba(232, 122, 112, 0.14);
+  --selection-bg: rgba(198, 164, 110, 0.28);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.24);
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.30);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.56);
+}

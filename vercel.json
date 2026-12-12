@@ -1,0 +1,30 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/$1" },
+    { "source": "/dashboard", "destination": "/dashboard/index" },
+    { "source": "/dashboard/", "destination": "/dashboard/index" },
+    { "source": "/dashboard/reading", "destination": "/dashboard/reading/index" },
+    { "source": "/dashboard/reading/", "destination": "/dashboard/reading/index" },
+    { "source": "/auth", "destination": "/auth/index" },
+    { "source": "/auth/", "destination": "/auth/index" },
+    { "source": "/auth/:path*", "destination": "/auth/index" },
+    { "source": "/login", "destination": "/auth/index" },
+    { "source": "/login/", "destination": "/auth/index" },
+    { "source": "/register", "destination": "/auth/index" },
+    { "source": "/register/", "destination": "/auth/index" },
+    { "source": "/privacy", "destination": "/privacy/index" },
+    { "source": "/privacy/", "destination": "/privacy/index" },
+    { "source": "/terms", "destination": "/terms/index" },
+    { "source": "/terms/", "destination": "/terms/index" }
+  ],
+  "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
+    }
+  ]
+}

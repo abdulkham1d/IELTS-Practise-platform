@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Page Not Found — Reading Room</title>
+  <meta name="description" content="The page you requested could not be found on Reading Room. Return to the home page or open your IELTS Reading dashboard.">
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://reading-room.vercel.app/404.html">
+  <meta property="og:title" content="Page Not Found — Reading Room">
+  <meta property="og:description" content="The page you requested could not be found on Reading Room. Return to the home page or open your IELTS Reading dashboard.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://reading-room.vercel.app/404.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Page Not Found — Reading Room">
+  <meta name="twitter:description" content="The page you requested could not be found on Reading Room. Return to the home page or open your IELTS Reading dashboard.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta name="theme-color" content="#F7F4EE">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/pages.css">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('rr-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', '#181715');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="page-header">
+    <div class="page-header__wrap">
+      <a class="skip-link" href="#main-content">Skip to content</a>
+      <a class="brand" href="/">
+        <img src="/favicon.svg" width="28" height="28" alt="" aria-hidden="true">
+        <span>Reading Room</span>
+      </a>
+      <div class="page-header__right">
+        <nav class="page-nav" aria-label="Primary">
+          <a class="page-nav__link" href="/">Home</a>
+          <a class="page-nav__link" href="/dashboard">Dashboard</a>
+          <a class="page-nav__link" href="/privacy">Privacy</a>
+          <a class="page-nav__link" href="/terms">Terms</a>
+        </nav>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Switch to dark theme">Dark mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-main">
+    <section class="error-panel" aria-labelledby="error-heading">
+      <p class="error-code" aria-hidden="true">404</p>
+      <h1 id="error-heading" class="page-h1">Page not found</h1>
+      <p class="page-lead">The route you entered does not exist or may have moved. Choose where you want to continue studying.</p>
+
+      <div class="btn-row">
+        <a class="btn btn--primary" href="/">Back to Home</a>
+        <a class="btn btn--secondary" href="/dashboard">Open Dashboard</a>
+      </div>
+
+      <div class="error-links" aria-label="Quick destinations">
+        <a class="error-link-card" href="/dashboard/reading/">
+          <span class="error-link-card__title">Reading Lab</span>
+          <span class="error-link-card__desc">Open passages, drills, and exam mode</span>
+        </a>
+        <a class="error-link-card" href="/auth">
+          <span class="error-link-card__title">Account &amp; Sign In</span>
+          <span class="error-link-card__desc">Sign in, register, or sync progress</span>
+        </a>
+        <a class="error-link-card" href="/privacy">
+          <span class="error-link-card__title">Privacy Policy</span>
+          <span class="error-link-card__desc">Local storage and sync details</span>
+        </a>
+        <a class="error-link-card" href="/terms">
+          <span class="error-link-card__title">Terms of Service</span>
+          <span class="error-link-card__desc">Usage terms and disclaimers</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <div class="page-footer__wrap">
+      <nav class="page-footer__links" aria-label="Footer">
+        <a href="/">Home</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/dashboard/reading/">Reading Lab</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
+      </nav>
+      <span class="page-footer__copy">Reading Room &mdash; IELTS Reading Lab</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      var meta = document.querySelector('meta[name="theme-color"]');
+      function sync() {
+        var isDark = document.documentElement.dataset.theme === 'dark';
+        if (meta) meta.setAttribute('content', isDark ? '#181715' : '#F7F4EE');
+        if (!btn) return;
+        btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+        btn.textContent = isDark ? 'Light mode' : 'Dark mode';
+        btn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+      }
+      sync();
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+          if (next === 'dark') document.documentElement.dataset.theme = 'dark';
+          else delete document.documentElement.dataset.theme;
+          try { localStorage.setItem('rr-theme', next); } catch (e) {}
+          sync();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+.env
+.env.*
+!.env.example
+.taste-skill/
+node_modules/
+.vercel/

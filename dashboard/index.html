@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dashboard — Reading Room IELTS Lab</title>
+  <meta name="description" content="Choose an IELTS study module, monitor live reading band estimates and vocabulary review stats, and manage cloud sync or Guest mode in Reading Room.">
+  <link rel="canonical" href="https://reading-room.vercel.app/dashboard">
+  <meta property="og:title" content="Dashboard — Reading Room IELTS Lab">
+  <meta property="og:description" content="Choose an IELTS study module, monitor live reading band estimates and vocabulary review stats, and manage cloud sync or Guest mode in Reading Room.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://reading-room.vercel.app/dashboard">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Dashboard — Reading Room IELTS Lab">
+  <meta name="twitter:description" content="Choose an IELTS study module, monitor live reading band estimates and vocabulary review stats, and manage cloud sync or Guest mode in Reading Room.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta name="theme-color" content="#F7F4EE">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/pages.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('rr-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', '#181715');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="page-header">
+    <div class="page-header__wrap">
+      <a class="skip-link" href="#main-content">Skip to content</a>
+      <a class="brand" href="/" aria-label="Return to Home">
+        <img src="/favicon.svg" width="28" height="28" alt="" aria-hidden="true">
+        <span>Reading Room</span>
+      </a>
+      <div class="page-header__right">
+        <nav class="page-nav" aria-label="Primary">
+          <a class="page-nav__link" href="/">Home</a>
+          <a class="page-nav__link" href="/dashboard" aria-current="page">Dashboard</a>
+          <a class="page-nav__link" href="/dashboard/reading/">Reading Lab</a>
+          <a class="page-nav__link" href="/auth" id="nav-auth-link">Account</a>
+        </nav>
+        <div class="dash-header-controls">
+          <span id="sync-pill" class="auth-sync-badge auth-sync-badge--idle" role="status" aria-live="polite">Guest &middot; Local</span>
+          <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Switch to dark theme">Dark mode</button>
+          <button type="button" class="btn btn--secondary dash-auth-btn" id="auth-btn">Sign in</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-main dash-main" tabindex="-1">
+    <div id="dash-banner" class="auth-banner auth-banner--info" role="status" aria-live="polite" hidden></div>
+
+    <section class="dash-hero" aria-labelledby="dash-title">
+      <div class="dash-hero__copy">
+        <p class="page-eyebrow" id="hero-eyebrow">IELTS Prep Hub &middot; Guest &amp; Cloud Sync</p>
+        <h1 id="dash-title" class="page-h1">Your IELTS study hub</h1>
+        <p class="page-lead dash-hero__lead" id="hero-lead">
+          Launch the Reading Lab in Guest Mode with private IndexedDB storage, or sign in to sync attempts, vocabulary cards, and highlights across devices.
+        </p>
+      </div>
+      <div class="dash-hero__actions">
+        <a class="btn btn--primary" href="/dashboard/reading/">Open Reading Lab</a>
+        <div id="hero-auth-actions" class="dash-hero__subactions">
+          <a class="btn btn--secondary" href="/auth?mode=signin">Sign in / Sync</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="dash-stats" aria-label="Reading progress summary">
+      <article class="dash-stat">
+        <span class="dash-stat__label">Predicted Band</span>
+        <strong class="dash-stat__val" id="stat-band">&mdash;</strong>
+        <span class="dash-stat__sub" id="stat-band-sub">Complete a test to predict</span>
+      </article>
+      <article class="dash-stat">
+        <span class="dash-stat__label">Saved Tests</span>
+        <strong class="dash-stat__val" id="stat-tests">0</strong>
+        <span class="dash-stat__sub" id="stat-tests-sub">In local library</span>
+      </article>
+      <article class="dash-stat">
+        <span class="dash-stat__label">Completed Attempts</span>
+        <strong class="dash-stat__val" id="stat-attempts">0</strong>
+        <span class="dash-stat__sub" id="stat-attempts-sub">Graded sessions</span>
+      </article>
+      <article class="dash-stat">
+        <span class="dash-stat__label">Vocabulary Due</span>
+        <strong class="dash-stat__val" id="stat-vocab">0</strong>
+        <span class="dash-stat__sub" id="stat-vocab-sub">0 saved total</span>
+      </article>
+      <article class="dash-stat">
+        <span class="dash-stat__label">Active Mistakes</span>
+        <strong class="dash-stat__val" id="stat-mistakes">0</strong>
+        <span class="dash-stat__sub" id="stat-mistakes-sub">Open in journal</span>
+      </article>
+    </section>
+
+    <section class="dash-modules" aria-labelledby="modules-heading">
+      <div class="dash-section-head">
+        <div>
+          <h2 id="modules-heading" class="dash-section-title">IELTS Modules</h2>
+          <p class="dash-section-sub">Enter the active Reading Lab now or preview upcoming IELTS skill workspaces.</p>
+        </div>
+      </div>
+
+      <div class="dash-module-grid">
+        <article class="dash-module-card dash-module-card--active">
+          <div class="dash-module-card__body">
+            <div class="dash-module-card__top">
+              <span class="dash-module-card__code">Module 01</span>
+              <span class="dash-badge dash-badge--active">Active</span>
+            </div>
+            <h3 class="dash-module-card__title">Reading</h3>
+            <p class="dash-module-card__desc">
+              Academic &amp; General Training split-pane exam room, HTML test import, word-in-context lookup, SM-2 vocabulary deck, and timed drills.
+            </p>
+            <p class="dash-module-card__meta" id="reading-card-summary">Ready in Guest Mode &middot; Local IndexedDB</p>
+          </div>
+          <div class="dash-module-card__foot">
+            <a class="btn btn--primary" href="/dashboard/reading/">Enter Reading Lab</a>
+          </div>
+        </article>
+
+        <article class="dash-module-card dash-module-card--soon">
+          <div class="dash-module-card__body">
+            <div class="dash-module-card__top">
+              <span class="dash-module-card__code">Module 02</span>
+              <span class="dash-badge dash-badge--soon">Coming soon</span>
+            </div>
+            <h3 class="dash-module-card__title">Listening</h3>
+            <p class="dash-module-card__desc">
+              Placeholder module for 4-section audio playback, synchronized transcripts, and 40-question IELTS Listening practice.
+            </p>
+            <p class="dash-module-card__meta">Roadmap &middot; Audio &amp; transcript workspace</p>
+          </div>
+          <div class="dash-module-card__foot">
+            <span class="dash-card-status" aria-label="Listening module coming soon">Planned module</span>
+          </div>
+        </article>
+
+        <article class="dash-module-card dash-module-card--soon">
+          <div class="dash-module-card__body">
+            <div class="dash-module-card__top">
+              <span class="dash-module-card__code">Module 03</span>
+              <span class="dash-badge dash-badge--soon">Coming soon</span>
+            </div>
+            <h3 class="dash-module-card__title">Writing</h3>
+            <p class="dash-module-card__desc">
+              Placeholder module for timed Task 1 &amp; Task 2 essay drafting, live word counter, and band descriptor checklists.
+            </p>
+            <p class="dash-module-card__meta">Roadmap &middot; Task 1 &amp; Task 2 studio</p>
+          </div>
+          <div class="dash-module-card__foot">
+            <span class="dash-card-status" aria-label="Writing module coming soon">Planned module</span>
+          </div>
+        </article>
+
+        <article class="dash-module-card dash-module-card--soon">
+          <div class="dash-module-card__body">
+            <div class="dash-module-card__top">
+              <span class="dash-module-card__code">Module 04</span>
+              <span class="dash-badge dash-badge--soon">Coming soon</span>
+            </div>
+            <h3 class="dash-module-card__title">Speaking</h3>
+            <p class="dash-module-card__desc">
+              Placeholder module for Part 1&ndash;3 cue cards, 1-minute preparation timer, and self-review recordings.
+            </p>
+            <p class="dash-module-card__meta">Roadmap &middot; Cue card &amp; timer deck</p>
+          </div>
+          <div class="dash-module-card__foot">
+            <span class="dash-card-status" aria-label="Speaking module coming soon">Planned module</span>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <div class="page-footer__wrap">
+      <nav class="page-footer__links" aria-label="Footer">
+        <a href="/">Home</a>
+        <a href="/dashboard/reading/">Reading Lab</a>
+        <a href="/auth">Account</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
+      </nav>
+      <span class="page-footer__copy">Reading Room &mdash; IELTS Reading Lab</span>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/dashboard.js"></script>
+</body>
+</html>
