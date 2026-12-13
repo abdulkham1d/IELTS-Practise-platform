@@ -241,12 +241,13 @@ export class WordPopover {
     const pr = this.el.getBoundingClientRect();
     let left = rect.left + rect.width / 2 - pr.width / 2;
     left = Math.max(12, Math.min(window.innerWidth - pr.width - 12, left));
-    let top = rect.bottom + 10;
-    if (top + pr.height > window.innerHeight - 12) {
-      top = Math.max(12, rect.top - pr.height - 10);
+    // Prefer positioning ABOVE the selected text so it never covers the next line or answer buttons below
+    let top = rect.top - pr.height - 8;
+    if (top < 64) {
+      top = Math.min(window.innerHeight - pr.height - 12, rect.bottom + 8);
     }
     this.el.style.left = `${left}px`;
-    this.el.style.top = `${top}px`;
+    this.el.style.top = `${Math.max(12, top)}px`;
   }
 
   _highlightBar(wordEls) {
@@ -331,20 +332,16 @@ export class WordPopover {
     const isStrict = this.opts.mode === 'strict';
 
     if (isStrict) {
-      const body = h('div', { class: 'pop-strict' },
-        h('div', { class: 'pop-head' },
-          h('strong', { class: 'pop-word' }, word),
-          h('button', { class: 'pop-close', onclick: () => this.close(), 'aria-label': 'Close' }, '×'),
-        ),
+      // Compact 1-row toolbar above the selection (no bulky locked-message box covering questions below)
+      const strictBar = h('div', { class: 'pop-quick' },
         this._highlightBar(wordEls),
-        h('p', { class: 'pop-locked' }, 'Meanings & AI context are locked in Strict Exam mode. They unlock automatically when you submit.'),
+        h('button', { class: 'pop-close', onclick: () => this.close(), 'aria-label': 'Close' }, '×'),
       );
-      this._mount(rect, body, true);
+      this._mount(rect, strictBar, true);
       return;
     }
 
-    // Practice / Review mode: show compact Highlight + Note + "Meaning" toolbar first!
-    // Meanings & AI lookups only run when the user clicks "Meaning".
+    // Practice / Review mode: compact 1-row Highlight + Note + "Meaning" toolbar above the selection
     const compactBar = h('div', { class: 'pop-quick' },
       this._highlightBar(wordEls),
       h('button', {
@@ -538,6 +535,14 @@ export class WordPopover {
 
   async openForSentence(wordEls, text, rect) {
     const isStrict = this.opts.mode === 'strict';
+    if (isStrict) {
+      const strictBar = h('div', { class: 'pop-quick' },
+        this._highlightBar(wordEls),
+        h('button', { class: 'pop-close', onclick: () => this.close(), 'aria-label': 'Close' }, '×'),
+      );
+      this._mount(rect, strictBar, true);
+      return;
+    }
     const resultBox = h('div', { class: 'pop-sent-result' });
     const explainBtn = !isStrict
       ? h('button', {
