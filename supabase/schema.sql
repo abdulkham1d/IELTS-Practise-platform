@@ -12,10 +12,12 @@ create table if not exists public.profiles (
 alter table public.profiles enable row level security;
 
 create policy "Profiles are viewable by signed-in users"
-  on public.profiles for select using (auth.role() = 'authenticated');
+  on public.profiles for select to authenticated using (true);
 
 create policy "Users can update own profile"
-  on public.profiles for update using (auth.uid() = id);
+  on public.profiles for update to authenticated
+  using ((select auth.uid()) = id)
+  with check ((select auth.uid()) = id);
 
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
@@ -25,6 +27,8 @@ begin
   return new;
 end;
 $$;
+
+revoke all on function public.handle_new_user() from public, anon, authenticated;
 
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
