@@ -4,7 +4,7 @@
 import { db, getSettings, setSetting } from './db.js';
 import { h, fmtTime, toast, modal, uid, dayKey, lemma } from './util.js';
 import { fmtBand } from './band.js';
-import { renderPassage, tokenizeQuestionsPane, WordPopover } from './popover.js';
+import { renderPassage, applyPassageParaphraseMap, tokenizeQuestionsPane, WordPopover } from './popover.js';
 import { gradeAttempt, recordMistakes, TYPE_LABELS } from './review.js';
 import { explainAnswer, generatePassageParaphrases, tagDifficulty, hasAI } from './ai.js';
 import { getAllVocab } from './vocab.js';
@@ -45,6 +45,9 @@ export class ExamSession {
     this.heatmap = false;
     this.cefrCache = {};
     this.evidenceText = '';
+    this.paraphraseMap = {};
+    this.paraphraseMapVisible = false;
+    this.activeParaphrase = null;
     this.marks = { id: test.id, highlights: {}, notes: {}, noteWords: {} };
     this.savedSet = new Set();
     this.lookedSet = new Set();
@@ -498,9 +501,10 @@ export class ExamSession {
       h('span', { class: 'badge' }, `${TYPE_LABELS[k] || k}: ${v.correct}/${v.total}`),
     );
     const paraMapBtn = h('button', {
-      class: 'btn btn--secondary btn--sm',
-      onclick: () => this.openParaphraseMapModal(),
-    }, 'Paraphrase Map');
+      class: `btn btn--secondary btn--sm ${this.paraphraseMapVisible ? 'is-active' : ''}`,
+      id: 'pmap-toggle-btn',
+      onclick: () => this.toggleParaphraseMap(),
+    }, this.paraphraseMapVisible ? 'Hide Paraphrase Map' : 'Paraphrase Map');
 
     return h('div', { class: 'review-strip' },
       h('div', { class: 'review-strip__score' },
@@ -515,35 +519,93 @@ export class ExamSession {
     );
   }
 
-  async openParaphraseMapModal() {
-    if (!(await hasAI())) {
-      toast('Configure an AI provider (DeepSeek, Gemini, OpenRouter, Groq, etc.) in Settings first', 'warn', 3500);
+  async toggleParaphraseMap() {
+    if (this.paraphraseMapVisible) {
+      this.paraphraseMapVisible = false;
+      this.activeParaphrase = null;
+      this.updateParaMapBtn();
+      this.renderPassageOnly();
       return;
     }
-    const part = this.parts[this.currentPartIdx];
-    const partItems = (this.attempt.graded?.items || []).filter((i) => i.part === part.part);
-    const passageText = part.paragraphs.map((p) => (p.label ? `[${p.label}] ` : '') + p.text).join('\n\n');
 
-    toast(`Generating Paraphrase Map for Part ${part.part}...`, 'info', 2500);
-    try {
-      const data = await generatePassageParaphrases(passageText, partItems);
-      const list = h('div', { class: 'pmap-list' }, (data.pairs || []).map((p) =>
-        h('div', { class: 'pmap-row' },
-          h('span', { class: 'badge mono' }, `Q${p.qNum}`),
-          h('div', {},
-            h('div', {}, h('code', {}, p.questionPhrase), '  ↔  ', h('strong', {}, p.passagePhrase)),
-            p.note ? h('div', { class: 'muted small' }, p.note) : null,
-          ),
-        ),
-      ));
-      await modal({
-        title: `Paraphrase Map — Part ${part.part}`,
-        body: list,
-        buttons: [{ label: 'Close', value: true, primary: true }],
-      });
-    } catch (err) {
-      toast(err.message, 'err', 4000);
+    const part = this.parts[this.currentPartIdx];
+    if (!this.paraphraseMap[part.part]) {
+      if (!(await hasAI())) {
+        toast('Configure an AI provider (DeepSeek, Gemini, OpenRouter, Groq, etc.) in Settings first', 'warn', 3500);
+        return;
+      }
+      const partItems = (this.attempt.graded?.items || []).filter((i) => i.part === part.part);
+      const passageText = part.paragraphs.map((p) => (p.label ? `[${p.label}] ` : '') + p.text).join('\n\n');
+      toast(`Mapping paraphrases onto Part ${part.part} passage...`, 'info', 2500);
+      try {
+        const data = await generatePassageParaphrases(passageText, partItems);
+        this.paraphraseMap[part.part] = data.pairs || [];
+      } catch (err) {
+        toast(err.message, 'err', 4000);
+        return;
+      }
     }
+
+    this.paraphraseMapVisible = true;
+    this.activeParaphrase = this.paraphraseMap[part.part]?.[0] || null;
+    this.updateParaMapBtn();
+    this.renderPassageOnly();
+  }
+
+  updateParaMapBtn() {
+    const btn = this.mountEl.querySelector('#pmap-toggle-btn');
+    if (!btn) return;
+    btn.classList.toggle('is-active', this.paraphraseMapVisible);
+    btn.textContent = this.paraphraseMapVisible ? 'Hide Paraphrase Map' : 'Paraphrase Map';
+  }
+
+  _renderParaphraseLegend(pairs) {
+    const detailEl = h('div', { class: 'pmap-bar__detail' });
+    const updateDetail = (p) => {
+      this.activeParaphrase = p;
+      detailEl.innerHTML = '';
+      if (!p) return;
+      detailEl.append(
+        h('span', { class: 'badge badge--accent mono' }, `Q${p.qNum}`),
+        h('span', {},
+          h('code', {}, p.questionPhrase), '  ↔  ', h('strong', {}, p.passagePhrase),
+          p.note ? h('span', { class: 'muted' }, ` — ${p.note}`) : null,
+        ),
+      );
+      this.passagePanel.querySelectorAll('.pmap-pill, .pmap-pin').forEach((el) => {
+        el.classList.toggle('is-active', Number(el.dataset.q) === Number(p.qNum));
+      });
+    };
+
+    const bar = h('div', { class: 'pmap-bar' },
+      h('div', { class: 'pmap-bar__top' },
+        h('strong', {}, `Paraphrase Map (${pairs.length})`),
+        h('div', { class: 'pmap-pills' }, pairs.map((p) =>
+          h('button', {
+            type: 'button',
+            class: 'pmap-pill mono',
+            dataset: { q: p.qNum },
+            onclick: () => {
+              updateDetail(p);
+              const pin = this.passagePanel.querySelector(`.pmap-pin[data-q="${p.qNum}"]`);
+              pin?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              const qAnchor = document.getElementById(`q-anchor-${p.qNum}`);
+              qAnchor?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            },
+          }, `Q${p.qNum}`),
+        )),
+        h('button', {
+          type: 'button',
+          class: 'pop-close',
+          title: 'Hide Paraphrase Map',
+          onclick: () => this.toggleParaphraseMap(),
+        }, '×'),
+      ),
+      detailEl,
+    );
+
+    if (this.activeParaphrase) updateDetail(this.activeParaphrase);
+    return { bar, updateDetail };
   }
 
   setupResizer() {
@@ -602,6 +664,19 @@ export class ExamSession {
       cefrMap: this.cefrCache[part.part] || null,
       evidenceText: this.evidenceText,
     });
+
+    if (this.paraphraseMapVisible && this.paraphraseMap[part.part]?.length) {
+      const pairs = this.paraphraseMap[part.part];
+      const { bar, updateDetail } = this._renderParaphraseLegend(pairs);
+      this.passagePanel.prepend(bar);
+      applyPassageParaphraseMap(this.passagePanel, pairs, (pair) => {
+        updateDetail(pair);
+        const qAnchor = document.getElementById(`q-anchor-${pair.qNum}`);
+        qAnchor?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+      if (this.activeParaphrase) updateDetail(this.activeParaphrase);
+    }
+
     if (this.evidenceText) {
       const ev = this.passagePanel.querySelector('.is-evidence');
       ev?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -659,10 +734,45 @@ export class ExamSession {
         oninput: (e) => { this.setAnswer(num, e.target.value); },
       });
       parent.append(h('span', { class: 'q-blank-wrap' }, inp));
-      if (gr && !gr.isCorrect) {
-        parent.append(h('span', { class: 'q-corr-tag' }, `✓ ${gr.expectedDisplay || '—'}`));
+      if (gr) {
+        const tag = h('button', {
+          type: 'button',
+          class: gr.isCorrect ? 'q-corr-tag is-btn' : 'q-corr-tag is-btn is-fix',
+          title: `Click to view Q${num} explanation & highlight passage evidence`,
+          onclick: () => this._openExplanationFor(num),
+        }, gr.isCorrect ? `✓ Q${num}` : `✓ ${gr.expectedDisplay || '—'} · ?`);
+        parent.append(tag);
       }
     }
+  }
+
+  _openExplanationFor(num) {
+    const row = this.questionsPanel?.querySelector(`[data-review-q="${num}"]`);
+    if (!row) return;
+    const fold = row.closest('details.q-review-fold');
+    if (fold) fold.open = true;
+    row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const btn = row.querySelector('.q-explain-btn');
+    btn?.click();
+  }
+
+  _buildGroupReviewFold(g, part, gradedMap) {
+    const rows = [];
+    for (const q of g.questions) {
+      const gr = gradedMap.get(q.num);
+      if (gr) rows.push(this.buildReviewRow(q, gr, g, part, true));
+    }
+    if (!rows.length) return null;
+    const nums = g.questions.map((q) => q.num);
+    const rangeLbl = nums.length > 1 ? `Q${nums[0]}–Q${nums[nums.length - 1]}` : `Q${nums[0]}`;
+    const rightCount = rows.filter((_, i) => gradedMap.get(g.questions[i]?.num)?.isCorrect).length;
+    return h('details', { class: 'q-review-fold' },
+      h('summary', { class: 'q-review-fold__head' },
+        h('span', {}, `Answer Explanations (${rangeLbl})`),
+        h('span', { class: 'badge mono' }, `${rightCount}/${rows.length} correct · Click any ✓ pill or expand`),
+      ),
+      h('div', { class: 'q-review-fold__body' }, ...rows),
+    );
   }
 
   renderGroup(g, part, gradedMap) {
@@ -702,10 +812,8 @@ export class ExamSession {
       card.append(h('div', { class: 'q-table-wrap' }, h('table', { class: 'q-table' }, thead, tbody)));
 
       if (this.mode === 'review') {
-        for (const q of g.questions) {
-          const gr = gradedMap.get(q.num);
-          if (gr) card.append(this.buildReviewRow(q, gr, g, part));
-        }
+        const fold = this._buildGroupReviewFold(g, part, gradedMap);
+        if (fold) card.append(fold);
       }
       return card;
     }
@@ -744,10 +852,8 @@ export class ExamSession {
       card.append(h('div', { class: 'q-table-wrap' }, h('table', { class: 'q-table q-match-grid' }, thead, tbody)));
 
       if (this.mode === 'review') {
-        for (const q of g.questions) {
-          const gr = gradedMap.get(q.num);
-          if (gr) card.append(this.buildReviewRow(q, gr, g, part));
-        }
+        const fold = this._buildGroupReviewFold(g, part, gradedMap);
+        if (fold) card.append(fold);
       }
       return card;
     }
@@ -780,10 +886,8 @@ export class ExamSession {
       card.append(sumBox);
 
       if (this.mode === 'review') {
-        for (const q of g.questions) {
-          const gr = gradedMap.get(q.num);
-          if (gr) card.append(this.buildReviewRow(q, gr, g, part));
-        }
+        const fold = this._buildGroupReviewFold(g, part, gradedMap);
+        if (fold) card.append(fold);
       }
       return card;
     }
@@ -915,10 +1019,10 @@ export class ExamSession {
     return card;
   }
 
-  buildReviewRow(q, gr, group, part) {
+  buildReviewRow(q, gr, group, part, showNum = false) {
     const expBox = h('div', { class: 'q-ai-exp' });
     const btn = h('button', {
-      class: 'btn btn--secondary btn--sm',
+      class: 'btn btn--secondary btn--sm q-explain-btn',
       onclick: async () => {
         if (!(await hasAI())) {
           toast('Configure an AI provider (DeepSeek, Gemini, OpenRouter, Groq, etc.) in Settings for AI Evidence', 'warn', 3500);
@@ -941,15 +1045,17 @@ export class ExamSession {
           }
           expBox.innerHTML = '';
           expBox.append(
-            res.evidence ? h('p', { class: 'exp-ev' }, h('strong', {}, 'Evidence in passage: '), `“${res.evidence}”`) : null,
-            res.why ? h('p', { class: 'exp-why' }, h('strong', {}, 'Why: '), res.why) : null,
-            res.paraphrases?.length
-              ? h('div', { class: 'exp-para' },
-                  h('strong', {}, 'Paraphrase map:'),
-                  h('ul', {}, res.paraphrases.map((p) => h('li', {}, h('code', {}, p.question), '  ↔  ', h('strong', {}, p.passage)))),
-                )
-              : null,
-            res.tip ? h('p', { class: 'exp-tip' }, h('strong', {}, 'Tip: '), res.tip) : null,
+            ...[
+              res.evidence ? h('p', { class: 'exp-ev' }, h('strong', {}, 'Evidence in passage: '), `“${res.evidence}”`) : null,
+              res.why ? h('p', { class: 'exp-why' }, h('strong', {}, 'Why: '), res.why) : null,
+              res.paraphrases?.length
+                ? h('div', { class: 'exp-para' },
+                    h('strong', {}, 'Paraphrase map:'),
+                    h('ul', {}, res.paraphrases.map((p) => h('li', {}, h('code', {}, p.question), '  ↔  ', h('strong', {}, p.passage)))),
+                  )
+                : null,
+              res.tip ? h('p', { class: 'exp-tip' }, h('strong', {}, 'Tip: '), res.tip) : null,
+            ].filter(Boolean),
           );
           btn.textContent = 'Highlight evidence again';
           btn.disabled = false;
@@ -961,11 +1067,14 @@ export class ExamSession {
       },
     }, 'Explain & Evidence');
 
-    return h('div', { class: 'q-review-bar' },
+    return h('div', { class: 'q-review-bar', dataset: { reviewQ: q.num } },
       h('div', { class: 'q-review-ans' },
-        gr.isCorrect
-          ? h('span', { class: 'status-ok' }, `✓ Correct (${gr.given || gr.expectedDisplay})`)
-          : h('span', { class: 'status-err' }, `✗ Your answer: ${gr.given || '(blank)'}  ·  Correct: ${gr.expectedDisplay || '—'}`),
+        h('div', { class: 'q-review-meta' },
+          showNum ? h('span', { class: 'q-num' }, `Q${q.num}`) : null,
+          gr.isCorrect
+            ? h('span', { class: 'status-ok' }, `✓ Correct (${gr.given || gr.expectedDisplay})`)
+            : h('span', { class: 'status-err' }, `✗ Your answer: ${gr.given || '(blank)'}  ·  Correct: ${gr.expectedDisplay || '—'}`),
+        ),
         btn,
       ),
       expBox,

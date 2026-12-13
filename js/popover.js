@@ -102,6 +102,67 @@ export function renderPassage(container, part, state) {
   container.append(frag);
 }
 
+// Highlight Paraphrase Map phrases DIRECTLY inside the passage with inline [Q1], [Q2] badges.
+export function applyPassageParaphraseMap(passageEl, pairs = [], onPinClick) {
+  if (!pairs?.length) return 0;
+  const wordSpans = [...passageEl.querySelectorAll('.w')];
+  if (!wordSpans.length) return 0;
+  const normW = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const spanNorms = wordSpans.map((s) => normW(s.dataset.word || s.textContent));
+
+  let matchedCount = 0;
+  for (const pair of pairs) {
+    const rawPhrase = pair.passagePhrase || '';
+    const tokens = rawPhrase.split(/\s+/).map(normW).filter(Boolean);
+    if (!tokens.length) continue;
+
+    // 1) Exact contiguous word-sequence match
+    let startIdx = -1;
+    let matchLen = tokens.length;
+    for (let i = 0; i <= spanNorms.length - tokens.length; i++) {
+      let ok = true;
+      for (let j = 0; j < tokens.length; j++) {
+        if (spanNorms[i + j] !== tokens[j]) { ok = false; break; }
+      }
+      if (ok) { startIdx = i; break; }
+    }
+
+    // 2) Fallback: match first 3 significant tokens if punctuation/ellipsis split the phrase
+    if (startIdx === -1 && tokens.length >= 3) {
+      const sub = tokens.slice(0, 3);
+      matchLen = sub.length;
+      for (let i = 0; i <= spanNorms.length - sub.length; i++) {
+        if (spanNorms[i] === sub[0] && spanNorms[i + 1] === sub[1] && spanNorms[i + 2] === sub[2]) {
+          startIdx = i;
+          break;
+        }
+      }
+    }
+
+    if (startIdx === -1) continue;
+    matchedCount++;
+
+    for (let k = startIdx; k < Math.min(wordSpans.length, startIdx + matchLen); k++) {
+      wordSpans[k].classList.add('is-pmap');
+      wordSpans[k].dataset.pmapQ = String(pair.qNum);
+    }
+
+    const firstSpan = wordSpans[startIdx];
+    const pin = h('button', {
+      type: 'button',
+      class: 'pmap-pin',
+      dataset: { q: pair.qNum },
+      title: `Q${pair.qNum}: "${pair.questionPhrase}" ↔ "${pair.passagePhrase}"${pair.note ? ` — ${pair.note}` : ''}`,
+      onclick: (e) => {
+        e.stopPropagation();
+        onPinClick?.(pair, pin);
+      },
+    }, `Q${pair.qNum}`);
+    firstSpan.parentNode?.insertBefore(pin, firstSpan);
+  }
+  return matchedCount;
+}
+
 // Tokenise readable text inside the Questions panel so users can highlight, add notes,
 // and look up meanings in questions, options, instructions, notes, and tables too.
 export function tokenizeQuestionsPane(questionsEl, partNum, state = {}) {
@@ -236,18 +297,40 @@ export class WordPopover {
     this._position(rect);
   }
 
-  _position(rect) {
+  _position(rect, preferCenter = false) {
     if (!this.el) return;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const topMargin = 64;
+    const botMargin = 16;
+
+    // Reset maxHeight before measuring natural height
+    this.el.style.maxHeight = `${Math.max(220, vh - topMargin - botMargin)}px`;
     const pr = this.el.getBoundingClientRect();
+
     let left = rect.left + rect.width / 2 - pr.width / 2;
-    left = Math.max(12, Math.min(window.innerWidth - pr.width - 12, left));
-    // Prefer positioning ABOVE the selected text so it never covers the next line or answer buttons below
-    let top = rect.top - pr.height - 8;
-    if (top < 64) {
-      top = Math.min(window.innerHeight - pr.height - 12, rect.bottom + 8);
+    left = Math.max(12, Math.min(vw - pr.width - 12, left));
+
+    let top;
+    if (preferCenter || pr.height > vh * 0.55) {
+      // Tall popovers (e.g. Sentence Breakdown / Expanded Meaning): fit comfortably inside viewport
+      top = Math.max(topMargin, Math.round((vh - pr.height) / 2));
+    } else {
+      // Compact toolbars: prefer ABOVE the selected text so answer buttons below stay clear
+      top = rect.top - pr.height - 8;
+      if (top < topMargin) {
+        top = rect.bottom + 8;
+      }
     }
-    this.el.style.left = `${left}px`;
-    this.el.style.top = `${Math.max(12, top)}px`;
+
+    // Never allow bottom edge to overflow past the viewport
+    if (top + pr.height > vh - botMargin) {
+      top = Math.max(topMargin, vh - pr.height - botMargin);
+    }
+
+    this.el.style.left = `${Math.round(left)}px`;
+    this.el.style.top = `${Math.round(top)}px`;
+    this.el.style.maxHeight = `${Math.max(200, vh - top - botMargin)}px`;
   }
 
   _highlightBar(wordEls) {
@@ -479,6 +562,7 @@ export class WordPopover {
         this._renderOriginal(origEl, stateData.original);
         this._renderContext(ctxEl, stateData);
         this._renderSyns(synEl, stateData.synonyms);
+        this._position(rect);
       } catch (err) {
         if (!this.el) return;
         ctxEl.innerHTML = '';
@@ -577,6 +661,7 @@ export class WordPopover {
                 ex.grammar ? h('p', { class: 'pop-simple' }, h('strong', {}, 'Grammar point: '), ex.grammar) : null,
               );
               explainBtn.remove();
+              this._position(rect, true);
             } catch (err) {
               explainBtn.disabled = false;
               explainBtn.textContent = 'Explain this sentence';
