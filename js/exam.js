@@ -4,7 +4,7 @@
 import { db, getSettings, setSetting } from './db.js';
 import { h, fmtTime, toast, modal, uid, dayKey, lemma } from './util.js';
 import { fmtBand } from './band.js';
-import { renderPassage, WordPopover } from './popover.js';
+import { renderPassage, tokenizeQuestionsPane, WordPopover } from './popover.js';
 import { gradeAttempt, recordMistakes, TYPE_LABELS } from './review.js';
 import { explainAnswer, generatePassageParaphrases, tagDifficulty, hasAI } from './ai.js';
 import { getAllVocab } from './vocab.js';
@@ -419,7 +419,7 @@ export class ExamSession {
     this.mountEl.append(h('div', { class: 'exam-shell' }, topBar, reviewBanner, this.splitEl, this.navBar));
 
     this.setupResizer();
-    this.popover = new WordPopover(this.passagePanel, {
+    this.popover = new WordPopover([this.passagePanel, this.questionsPanel], {
       mode: this.mode,
       test: this.test,
       getPart: () => this.parts[this.currentPartIdx],
@@ -453,11 +453,12 @@ export class ExamSession {
       entries.length
         ? h('div', { class: 'notes-drawer__list' }, entries.map(([wid, note]) => {
             const word = this.marks.noteWords?.[wid] || 'Highlighted word';
-            const partNum = Number(wid.split('-')[0]) || 1;
+            const isQuestionMark = wid.startsWith('q-');
+            const partNum = Number(isQuestionMark ? wid.split('-')[1] : wid.split('-')[0]) || 1;
             return h('div', { class: 'note-card' },
               h('div', { class: 'note-card__top' },
                 h('strong', {}, word),
-                h('span', { class: 'badge' }, `Part ${partNum}`),
+                h('span', { class: 'badge' }, isQuestionMark ? `Q · Part ${partNum}` : `Part ${partNum}`),
               ),
               h('p', {}, note),
               h('div', { class: 'note-card__actions' },
@@ -467,7 +468,8 @@ export class ExamSession {
                     const pIdx = this.parts.findIndex((p) => p.part === partNum);
                     if (pIdx >= 0 && pIdx !== this.currentPartIdx) this.switchPart(pIdx);
                     setTimeout(() => {
-                      const el = this.passagePanel.querySelector(`[data-wid="${wid}"]`);
+                      const el = this.passagePanel.querySelector(`[data-wid="${wid}"]`)
+                        || this.questionsPanel.querySelector(`[data-wid="${wid}"]`);
                       el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     }, 40);
                   },
@@ -479,7 +481,7 @@ export class ExamSession {
                     if (this.marks.noteWords) delete this.marks.noteWords[wid];
                     db.put('marks', this.marks);
                     if (this.notesBtn) this.notesBtn.textContent = `Notes (${Object.keys(this.marks.notes).length})`;
-                    this.renderPassageOnly();
+                    this.renderCurrentPart();
                     this.renderNotesDrawer();
                   },
                 }, 'Delete'),
@@ -627,6 +629,11 @@ export class ExamSession {
 
     for (const g of part.groups) wrap.append(this.renderGroup(g, part, gradedMap));
     this.questionsPanel.append(wrap);
+    tokenizeQuestionsPane(this.questionsPanel, part.part, {
+      marks: this.marks,
+      savedSet: this.savedSet,
+      lookedSet: this.lookedSet,
+    });
   }
 
   // Helper: render text containing inline {{qN}} blank tokens into a container node

@@ -102,35 +102,95 @@ export function renderPassage(container, part, state) {
   container.append(frag);
 }
 
+// Tokenise readable text inside the Questions panel so users can highlight, add notes,
+// and look up meanings in questions, options, instructions, notes, and tables too.
+export function tokenizeQuestionsPane(questionsEl, partNum, state = {}) {
+  const {
+    marks = { highlights: {}, notes: {} },
+    savedSet = new Set(),
+    lookedSet = new Set(),
+  } = state;
+
+  let counter = 0;
+  const skipSelector = 'input, select, option, textarea, button, .q-num, .q-corr-tag, .q-review-bar, .badge, .q-opt__key, .q-optbox__key, .w';
+  const targets = questionsEl.querySelectorAll(
+    '.q-text, .q-group__instr, .q-optbox__list li, .q-summary__p, .q-summary__title, .q-summary__head, .q-bullets li, .q-table td, .q-opt > span',
+  );
+
+  for (const el of targets) {
+    // Collect direct/descendant text nodes not inside interactive/skipped elements
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const textNodes = [];
+    let node;
+    while ((node = walker.nextNode())) {
+      if (!node.nodeValue || !/[A-Za-z]/.test(node.nodeValue)) continue;
+      if (node.parentElement?.closest(skipSelector)) continue;
+      textNodes.push(node);
+    }
+
+    for (const tn of textNodes) {
+      const tokens = tn.nodeValue.match(/[A-Za-z]+(?:['’-][A-Za-z]+)*|[^A-Za-z]+/g);
+      if (!tokens) continue;
+      const frag = document.createDocumentFragment();
+      for (const tok of tokens) {
+        if (/^[A-Za-z]/.test(tok)) {
+          const wId = `q-${partNum}-${counter++}`;
+          const lem = lemma(tok);
+          const classes = ['w'];
+          const hl = marks.highlights?.[wId];
+          if (hl) classes.push(`hl-${hl}`);
+          if (marks.notes?.[wId]) classes.push('has-note');
+          if (savedSet.has(lem)) classes.push('is-saved');
+          else if (lookedSet.has(lem)) classes.push('is-looked');
+
+          const span = h('span', { class: classes.join(' '), dataset: { wid: wId, word: tok } }, tok);
+          if (marks.notes?.[wId]) span.title = `Note: ${marks.notes[wId]}`;
+          frag.append(span);
+        } else {
+          frag.append(document.createTextNode(tok));
+        }
+      }
+      tn.replaceWith(frag);
+    }
+  }
+}
+
 export class WordPopover {
-  constructor(passageEl, options) {
-    this.passageEl = passageEl;
+  constructor(rootEls, options) {
+    this.roots = Array.isArray(rootEls) ? rootEls.filter(Boolean) : [rootEls].filter(Boolean);
     this.opts = options;
     this.el = null;
 
+    this._contains = (node) => this.roots.some((r) => r.contains(node));
+
     this._onDblClick = (e) => {
+      if (e.target.closest('input, textarea, select, button')) return;
       const w = e.target.closest('.w');
-      if (!w || !this.passageEl.contains(w)) return;
+      if (!w || !this._contains(w)) return;
       e.preventDefault();
       window.getSelection()?.removeAllRanges();
-      const sentEl = w.closest('.p-sent');
-      const sentence = sentEl?.dataset.sentence || w.closest('.passage-para')?.textContent || '';
+      const sentEl = w.closest('.p-sent, .q-text, .q-opt, .q-summary__p, .q-bullets li, td, .q-group__instr');
+      const sentence = sentEl?.dataset?.sentence || sentEl?.textContent?.replace(/\s+/g, ' ').trim() || w.dataset.word;
       this.openForWords([w], w.dataset.word, sentence, w.getBoundingClientRect());
     };
 
-    this._onMouseUp = () => {
+    this._onMouseUp = (e) => {
+      if (e.target.closest('input, textarea, select, button')) return;
       const sel = window.getSelection();
       if (!sel || sel.isCollapsed) return;
       const text = sel.toString().replace(/\s+/g, ' ').trim();
       if (!text || text.length < 2) return;
       const range = sel.getRangeAt(0);
-      if (!this.passageEl.contains(range.commonAncestorContainer)) return;
+      const container = this.roots.find((r) => r.contains(range.commonAncestorContainer));
+      if (!container) return;
       const wordCount = text.split(/\s+/).length;
       if (wordCount === 1) return;
 
-      const wordEls = [...this.passageEl.querySelectorAll('.w')].filter((w) => range.intersectsNode(w));
-      const sentEl = (range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement)?.closest('.p-sent');
-      const sentence = sentEl?.dataset.sentence || text;
+      const wordEls = [...container.querySelectorAll('.w')].filter((w) => range.intersectsNode(w));
+      if (!wordEls.length) return;
+      const startEl = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
+      const sentEl = startEl?.closest('.p-sent, .q-text, .q-opt, .q-summary__p, .q-bullets li, td, .q-group__instr');
+      const sentence = sentEl?.dataset?.sentence || sentEl?.textContent?.replace(/\s+/g, ' ').trim() || text;
       const rect = range.getBoundingClientRect();
 
       if (wordCount >= 5) this.openForSentence(wordEls, text, rect);
@@ -142,16 +202,20 @@ export class WordPopover {
     };
     this._onKey = (e) => { if (e.key === 'Escape') this.close(); };
 
-    this.passageEl.addEventListener('dblclick', this._onDblClick);
-    this.passageEl.addEventListener('mouseup', this._onMouseUp);
+    for (const r of this.roots) {
+      r.addEventListener('dblclick', this._onDblClick);
+      r.addEventListener('mouseup', this._onMouseUp);
+    }
     document.addEventListener('mousedown', this._onDocDown);
     document.addEventListener('keydown', this._onKey);
   }
 
   destroy() {
     this.close();
-    this.passageEl.removeEventListener('dblclick', this._onDblClick);
-    this.passageEl.removeEventListener('mouseup', this._onMouseUp);
+    for (const r of this.roots) {
+      r.removeEventListener('dblclick', this._onDblClick);
+      r.removeEventListener('mouseup', this._onMouseUp);
+    }
     document.removeEventListener('mousedown', this._onDocDown);
     document.removeEventListener('keydown', this._onKey);
   }
