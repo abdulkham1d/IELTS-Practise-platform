@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sign In &amp; Account — Reading Room</title>
+  <meta name="description" content="Sign in, create an account, reset your password, or manage cloud sync and profile settings for Reading Room — IELTS Reading Lab.">
+  <link rel="canonical" href="https://reading-room.vercel.app/auth">
+  <meta property="og:title" content="Sign In &amp; Account — Reading Room">
+  <meta property="og:description" content="Sign in, create an account, reset your password, or manage cloud sync and profile settings for Reading Room — IELTS Reading Lab.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://reading-room.vercel.app/auth">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Sign In &amp; Account — Reading Room">
+  <meta name="twitter:description" content="Sign in, create an account, reset your password, or manage cloud sync and profile settings for Reading Room — IELTS Reading Lab.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta name="theme-color" content="#F7F4EE">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/pages.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('rr-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', '#181715');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="page-header">
+    <div class="page-header__wrap">
+      <a class="skip-link" href="#main-content">Skip to content</a>
+      <a class="brand" href="/">
+        <img src="/favicon.svg" width="28" height="28" alt="" aria-hidden="true">
+        <span>Reading Room</span>
+      </a>
+      <div class="page-header__right">
+        <nav class="page-nav" aria-label="Primary">
+          <a class="page-nav__link" href="/">Home</a>
+          <a class="page-nav__link" href="/dashboard">Dashboard</a>
+          <a class="page-nav__link" href="/dashboard/reading/">Reading Lab</a>
+          <a class="page-nav__link" href="/auth" aria-current="page">Account</a>
+        </nav>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Switch to dark theme">Dark mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-main auth-page-main">
+    <div id="auth-mount" class="auth-page-shell">
+      <div class="auth-card">
+        <p class="auth-eyebrow">Reading Room Account</p>
+        <h1 class="auth-title">Loading account workspace&hellip;</h1>
+        <p class="auth-subtitle">Preparing authentication and cloud sync status.</p>
+        <noscript>
+          <div class="auth-banner auth-banner--warn" style="margin-top:16px">
+            <p class="auth-banner__text">JavaScript is required to sign in or manage cloud sync. You can still study locally in Guest Mode.</p>
+            <div class="auth-banner__actions">
+              <a class="auth-banner-action" href="/dashboard">Continue to Dashboard</a>
+            </div>
+          </div>
+        </noscript>
+      </div>
+    </div>
+  </main>
+
+  <footer class="page-footer">
+    <div class="page-footer__wrap">
+      <nav class="page-footer__links" aria-label="Footer">
+        <a href="/">Home</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/dashboard/reading/">Reading Lab</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
+      </nav>
+      <span class="page-footer__copy">Reading Room &mdash; IELTS Reading Lab</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      var meta = document.querySelector('meta[name="theme-color"]');
+      function sync() {
+        var isDark = document.documentElement.dataset.theme === 'dark';
+        if (meta) meta.setAttribute('content', isDark ? '#181715' : '#F7F4EE');
+        if (!btn) return;
+        btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+        btn.textContent = isDark ? 'Light mode' : 'Dark mode';
+        btn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+      }
+      sync();
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+          if (next === 'dark') document.documentElement.dataset.theme = 'dark';
+          else delete document.documentElement.dataset.theme;
+          try { localStorage.setItem('rr-theme', next); } catch (e) {}
+          sync();
+        });
+      }
+    })();
+  </script>
+  <script type="module">
+    import { mountAuthPage } from '/js/auth-ui.js';
+    mountAuthPage(document.getElementById('auth-mount'));
+  </script>
+</body>
+</html>
